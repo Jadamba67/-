@@ -1,0 +1,1279 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Гэрлийн хурдаар хэмжсэн орчлон ертөнцийн хэмжээ | ROSSO COSMOS</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Montserrat:wght@600;700;800;900&family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <style>
+    /* ==========================================================================
+       ROSSO.CO.JP INSPIRED DESIGN TOKENS & BASE STYLES
+       ========================================================================== */
+    :root {
+      --bg-void: #050505;
+      --rosso-red: #e60012;
+      --rosso-red-glow: rgba(230, 0, 18, 0.35);
+      --text-white: #ffffff;
+      --text-muted: #94a3b8;
+      --border-hairline: rgba(255, 255, 255, 0.14);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden; /* Locked viewport for controlled 1-slide transitions */
+      background-color: var(--bg-void);
+      color: var(--text-white);
+      font-family: 'Inter', 'Noto Sans JP', sans-serif;
+      -webkit-font-smoothing: antialiased;
+      user-select: none;
+    }
+
+    .font-display {
+      font-family: 'Montserrat', 'Noto Sans JP', sans-serif;
+    }
+
+    /* Full-screen Slide Deck Container */
+    #deck-wrapper {
+      width: 100vw;
+      height: 700vh; /* 7 slides x 100vh */
+      transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: transform;
+    }
+
+    .slide-section {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    /* Rosso Architectural Grid Lines */
+    .rosso-grid-overlay {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 2;
+      background-image:
+        linear-gradient(to right, rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+      background-size: 120px 120px;
+    }
+
+    /* Beacon Pulse Animation */
+    @keyframes rossoPulse {
+      0%, 100% { opacity: 1; transform: scale(1); box-shadow: 0 0 12px #e60012; }
+      50% { opacity: 0.45; transform: scale(0.8); box-shadow: 0 0 4px #e60012; }
+    }
+    .rosso-beacon {
+      width: 9px;
+      height: 9px;
+      background-color: #e60012;
+      border-radius: 50%;
+      animation: rossoPulse 2.2s infinite ease-in-out;
+    }
+
+    /* Language Visibility Cascading Engine */
+    .slide-section.lang-mn [data-lang]:not([data-lang="mn"]),
+    .slide-section.lang-ja [data-lang]:not([data-lang="ja"]),
+    .slide-section.lang-hira [data-lang]:not([data-lang="hira"]),
+    .slide-section.lang-en [data-lang]:not([data-lang="en"]) {
+      display: none !important;
+    }
+
+    /* Language Pill Buttons */
+    .lang-btn {
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      border-radius: 9999px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: rgba(15, 15, 20, 0.65);
+      color: #cbd5e1;
+      cursor: pointer;
+      transition: all 0.25s ease;
+      backdrop-filter: blur(8px);
+    }
+    .lang-btn:hover {
+      border-color: #e60012;
+      color: #ffffff;
+    }
+    .lang-btn.active {
+      background: #e60012;
+      border-color: #e60012;
+      color: #ffffff;
+      box-shadow: 0 0 16px rgba(230, 0, 18, 0.55);
+    }
+
+    /* ==========================================================================
+       FOREGROUND 3D-SHADED CELESTIAL BODIES (LAYERED IN FRONT)
+       ========================================================================== */
+    @keyframes floatOrbit {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-16px) rotate(2.5deg); }
+    }
+    @keyframes spinSlow {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+    @keyframes spinReverse {
+      0% { transform: rotate(360deg); }
+      100% { transform: rotate(0deg); }
+    }
+    /* 7.5 rotations per second simulation pulse */
+    @keyframes lightBeamOrbit {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+    @keyframes solarFlarePulse {
+      0%, 100% { transform: scale(1); filter: brightness(1); }
+      50% { transform: scale(1.04); filter: brightness(1.18); }
+    }
+    @keyframes pulseLine {
+      0% { stroke-dashoffset: 240; opacity: 0.3; }
+      50% { opacity: 1; }
+      100% { stroke-dashoffset: 0; opacity: 0.3; }
+    }
+
+    .foreground-celestial {
+      position: relative;
+      z-index: 30; /* Layered cleanly in front of background & decorative lines */
+      animation: floatOrbit 9s ease-in-out infinite;
+      pointer-events: none;
+    }
+
+    /* Slide 1: Solar System & Orbital Rings */
+    .solar-system-stage {
+      width: 340px;
+      height: 340px;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    @media (min-width: 768px) {
+      .solar-system-stage { width: 440px; height: 440px; }
+    }
+    .sun-core-s1 {
+      width: 110px;
+      height: 110px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #fff7ed, #fbbf24 35%, #ea580c 72%, #9a3412 100%);
+      box-shadow: 0 0 60px #f59e0b, 0 0 110px rgba(230, 0, 18, 0.55);
+      animation: solarFlarePulse 5s ease-in-out infinite;
+      z-index: 5;
+    }
+    .orbit-ring {
+      position: absolute;
+      border-radius: 50%;
+      border: 1px dashed rgba(255, 255, 255, 0.25);
+    }
+    .orbit-1 { width: 185px; height: 185px; animation: spinSlow 9s linear infinite; }
+    .orbit-2 { width: 265px; height: 265px; border-color: rgba(230, 0, 18, 0.45); animation: spinReverse 15s linear infinite; }
+    .orbit-3 { width: 350px; height: 350px; animation: spinSlow 24s linear infinite; }
+
+    /* Slide 2: 3D Shaded Earth + 7.5x/sec Light Beam */
+    .earth-sphere {
+      width: 260px;
+      height: 260px;
+      border-radius: 50%;
+      position: relative;
+      background:
+        radial-gradient(circle at 30% 30%, rgba(255,255,255,0.35) 0%, transparent 45%),
+        radial-gradient(circle at 75% 75%, #020617 20%, transparent 75%),
+        radial-gradient(circle at 42% 38%, #38bdf8 0%, #0284c7 45%, #1e3a8a 82%, #090d16 100%);
+      box-shadow:
+        inset -28px -28px 50px rgba(0, 0, 0, 0.88),
+        inset 12px 12px 28px rgba(125, 211, 252, 0.45),
+        0 0 55px rgba(56, 189, 248, 0.32);
+      overflow: hidden;
+    }
+    @media (min-width: 768px) {
+      .earth-sphere { width: 320px; height: 320px; }
+    }
+    /* Stylized Continents & Cloud Swirls */
+    .earth-continents {
+      position: absolute;
+      inset: -20%;
+      background-image:
+        radial-gradient(ellipse 65px 45px at 35% 40%, rgba(34, 197, 94, 0.65) 0%, transparent 70%),
+        radial-gradient(ellipse 80px 50px at 65% 58%, rgba(22, 163, 74, 0.6) 0%, transparent 70%),
+        radial-gradient(ellipse 90px 22px at 50% 30%, rgba(255, 255, 255, 0.5) 0%, transparent 75%),
+        radial-gradient(ellipse 110px 26px at 45% 68%, rgba(255, 255, 255, 0.42) 0%, transparent 75%);
+      animation: spinSlow 28s linear infinite;
+    }
+    .light-beam-ring {
+      position: absolute;
+      inset: -26px;
+      border-radius: 50%;
+      border: 2px solid transparent;
+      border-top-color: #e60012;
+      border-right-color: #ffffff;
+      box-shadow: 0 0 24px rgba(230, 0, 18, 0.8);
+      /* 7.5 rotations per second = 0.133s per rotation! */
+      animation: lightBeamOrbit 0.133s linear infinite;
+    }
+
+    /* Slide 3: Textured 3D Shaded Moon */
+    .moon-sphere {
+      width: 240px;
+      height: 240px;
+      border-radius: 50%;
+      position: relative;
+      background:
+        radial-gradient(circle at 32% 28%, #f8fafc 0%, #cbd5e1 35%, #64748b 72%, #0f172a 100%);
+      box-shadow:
+        inset -32px -28px 55px rgba(2, 6, 23, 0.92),
+        0 0 45px rgba(203, 213, 225, 0.25);
+    }
+    @media (min-width: 768px) {
+      .moon-sphere { width: 310px; height: 310px; }
+    }
+    .moon-craters {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      background-image:
+        radial-gradient(circle at 38% 36%, rgba(71, 85, 105, 0.45) 0%, rgba(71, 85, 105, 0.45) 14%, transparent 16%),
+        radial-gradient(circle at 62% 48%, rgba(51, 65, 85, 0.5) 0%, rgba(51, 65, 85, 0.5) 18%, transparent 20%),
+        radial-gradient(circle at 46% 68%, rgba(71, 85, 105, 0.42) 0%, rgba(71, 85, 105, 0.42) 11%, transparent 13%),
+        radial-gradient(circle at 28% 58%, rgba(51, 65, 85, 0.35) 0%, rgba(51, 65, 85, 0.35) 9%, transparent 11%);
+    }
+
+    /* Slide 4: Radiant Sun & Distant Blue Neptune */
+    .sun-neptune-group {
+      position: relative;
+      width: 340px;
+      height: 320px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    @media (min-width: 768px) {
+      .sun-neptune-group { width: 440px; height: 360px; }
+    }
+    .sun-giant {
+      width: 210px;
+      height: 210px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 38% 38%, #fef08a, #f59e0b 40%, #dc2626 82%, #7f1d1d 100%);
+      box-shadow: 0 0 70px rgba(245, 158, 11, 0.75), 0 0 120px rgba(230, 0, 18, 0.5);
+      animation: solarFlarePulse 4s ease-in-out infinite;
+    }
+    .neptune-planet {
+      width: 115px;
+      height: 115px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #7dd3fc 0%, #0284c7 45%, #1e3a8a 82%, #050814 100%);
+      box-shadow: inset -16px -16px 30px rgba(0,0,0,0.85), 0 0 36px rgba(56, 189, 248, 0.45);
+      position: relative;
+    }
+
+    /* Slide 5: Red Dwarf Proxima Centauri */
+    .proxima-star {
+      width: 250px;
+      height: 250px;
+      border-radius: 50%;
+      position: relative;
+      background: radial-gradient(circle at 40% 40%, #fed7aa 0%, #f97316 30%, #e60012 68%, #450a0a 100%);
+      box-shadow:
+        0 0 70px rgba(230, 0, 18, 0.8),
+        0 0 130px rgba(249, 115, 22, 0.45);
+      animation: solarFlarePulse 3.6s ease-in-out infinite;
+    }
+    @media (min-width: 768px) {
+      .proxima-star { width: 320px; height: 320px; }
+    }
+    .proxima-corona {
+      position: absolute;
+      inset: -24px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(230, 0, 18, 0.5);
+      animation: spinSlow 18s linear infinite;
+    }
+
+    /* Slide 6: Rotating Spiral Milky Way Galaxy */
+    .galaxy-disc-wrapper {
+      width: 310px;
+      height: 310px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transform: perspective(700px) rotateX(56deg);
+    }
+    @media (min-width: 768px) {
+      .galaxy-disc-wrapper { width: 410px; height: 410px; }
+    }
+    .galaxy-spiral {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      background:
+        radial-gradient(circle at center, #ffffff 0%, #fde68a 14%, rgba(56, 189, 248, 0.55) 36%, rgba(230, 0, 18, 0.25) 60%, transparent 74%),
+        conic-gradient(from 0deg, transparent 0deg, rgba(125, 211, 252, 0.45) 45deg, transparent 95deg, rgba(255, 255, 255, 0.35) 180deg, transparent 230deg, rgba(56, 189, 248, 0.4) 300deg, transparent 360deg);
+      box-shadow: 0 0 70px rgba(56, 189, 248, 0.35);
+      animation: spinSlow 22s linear infinite;
+    }
+
+    /* Slide 7: Observable Universe Sphere */
+    .universe-sphere {
+      width: 250px;
+      height: 250px;
+      border-radius: 50%;
+      position: relative;
+      background:
+        radial-gradient(circle at 35% 35%, rgba(255, 255, 255, 0.3) 0%, transparent 45%),
+        radial-gradient(circle at center, #38bdf8 0%, #312e81 48%, #e60012 78%, #050505 100%);
+      box-shadow:
+        inset -20px -20px 45px rgba(0, 0, 0, 0.85),
+        0 0 65px rgba(230, 0, 18, 0.45),
+        0 0 95px rgba(56, 189, 248, 0.3);
+      overflow: hidden;
+    }
+    @media (min-width: 768px) {
+      .universe-sphere { width: 310px; height: 310px; }
+    }
+    .cosmic-web-mesh {
+      position: absolute;
+      inset: -15%;
+      background-image:
+        radial-gradient(circle at 30% 30%, rgba(255,255,255,0.6) 1px, transparent 2px),
+        radial-gradient(circle at 70% 60%, rgba(255,255,255,0.6) 1px, transparent 2px),
+        radial-gradient(circle at 50% 80%, rgba(255,255,255,0.5) 1px, transparent 2px);
+      background-size: 48px 48px;
+      animation: spinReverse 35s linear infinite;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Animated Deep Space Starfield Canvas (Fixed Background) -->
+  <canvas id="cosmos-canvas" class="fixed inset-0 w-full h-full pointer-events-none z-0"></canvas>
+
+  <!-- Subtle Architectural Rosso Grid -->
+  <div class="rosso-grid-overlay"></div>
+
+  <!-- Fixed Side Progress Indicator & Prev/Next Controls -->
+  <aside class="fixed right-4 md:right-8 top-1/2 -translate-y-1/2 z-50 flex flex-col items-end gap-4">
+    <div class="font-display text-xs md:text-sm font-extrabold tracking-widest bg-black/70 border border-white/15 px-3 py-1.5 rounded-full backdrop-blur-md">
+      <span class="text-[#e60012]">&lt;</span>
+      <span id="slide-counter">01 / 07</span>
+      <span class="text-[#e60012]">&gt;</span>
+    </div>
+
+    <!-- Clickable Slide Dots -->
+    <nav id="slide-dots" class="flex flex-col gap-2.5 items-center pr-2" aria-label="Slide Navigation">
+      <!-- Populated by JS -->
+    </nav>
+
+    <!-- Prev / Next Arrows -->
+    <div class="flex flex-col gap-1.5 mt-1">
+      <button onclick="goToSlide(currentSlide - 1)" title="Previous Slide" class="w-9 h-9 rounded-full bg-black/75 border border-white/20 hover:border-[#e60012] hover:bg-[#e60012] text-white flex items-center justify-center text-xs font-bold transition cursor-pointer backdrop-blur-md">
+        ▲
+      </button>
+      <button onclick="goToSlide(currentSlide + 1)" title="Next Slide" class="w-9 h-9 rounded-full bg-black/75 border border-white/20 hover:border-[#e60012] hover:bg-[#e60012] text-white flex items-center justify-center text-xs font-bold transition cursor-pointer backdrop-blur-md">
+        ▼
+      </button>
+    </div>
+  </aside>
+
+  <!-- ==========================================================================
+       MAIN 7-SLIDE FULL-VIEWPORT PRESENTATION DECK
+       ========================================================================== -->
+  <main id="deck-wrapper">
+
+    <!-- ========================================================================
+         SLIDE 01: TITLE & INTRO
+         ======================================================================== -->
+    <section class="slide-section lang-mn px-6 md:px-16 py-6 md:py-10" data-index="0">
+      <!-- Top Bar -->
+      <header class="relative z-40 flex flex-wrap items-center justify-between gap-4 border-b border-white/15 pb-4">
+        <div class="flex items-center gap-3 font-display text-xs md:text-sm font-extrabold tracking-[0.18em]">
+          <span class="rosso-beacon"></span>
+          <span><span class="text-[#e60012]">&lt;</span> ROSSO COSMOS // 01 <span class="text-[#e60012]">&gt;</span></span>
+        </div>
+        <div class="flex flex-wrap items-center gap-1.5 md:gap-2">
+          <button class="lang-btn active" data-set-lang="mn" onclick="cascadeLanguage(0, 'mn')">МОНГОЛ</button>
+          <button class="lang-btn" data-set-lang="ja" onclick="cascadeLanguage(0, 'ja')">日本語</button>
+          <button class="lang-btn" data-set-lang="hira" onclick="cascadeLanguage(0, 'hira')">ひらがな</button>
+          <button class="lang-btn" data-set-lang="en" onclick="cascadeLanguage(0, 'en')">ENGLISH</button>
+        </div>
+      </header>
+
+      <!-- Main Content + Foreground Celestial -->
+      <div class="relative z-20 flex-1 grid grid-cols-1 lg:grid-cols-12 items-center gap-8 my-auto max-w-7xl w-full mx-auto">
+        <div class="lg:col-span-7 flex flex-col justify-center">
+          <p class="font-display text-xs md:text-sm font-extrabold tracking-[0.2em] text-[#e60012] mb-3">
+            &lt; COSMIC PERSPECTIVE // LIGHT SPEED &gt;
+          </p>
+
+          <h1 data-lang="mn" class="font-display text-3xl sm:text-5xl lg:text-6xl font-black leading-tight tracking-tight text-white">
+            Гэрлийн хурдаар хэмжсэн орчлон ертөнцийн хэмжээ
+          </h1>
+          <h1 data-lang="ja" class="font-display text-3xl sm:text-5xl lg:text-6xl font-black leading-tight tracking-tight text-white">
+            光の速さで見た、宇宙の大きさ
+          </h1>
+          <h1 data-lang="hira" class="font-display text-3xl sm:text-5xl lg:text-5xl font-black leading-tight tracking-tight text-white">
+            ひかりの はやさで みた、うちゅうの おおきさ
+          </h1>
+          <h1 data-lang="en" class="font-display text-3xl sm:text-5xl lg:text-6xl font-black leading-tight tracking-tight text-white">
+            The Size of the Universe Viewed at the Speed of Light
+          </h1>
+
+          <div class="flex items-center gap-4 mt-6">
+            <span class="w-12 h-1 bg-[#e60012] rounded-full shrink-0"></span>
+            <p data-lang="mn" class="text-base md:text-xl text-slate-300 font-medium">
+              Хязгааргүй орон зай ба цаг хугацааг гэрлийн хурдаар аялан танин мэдэхүй
+            </p>
+            <p data-lang="ja" class="text-base md:text-xl text-slate-300 font-medium">
+              光と一緒に巡る、果てしない宇宙と時間の旅へご案内します
+            </p>
+            <p data-lang="hira" class="text-base md:text-xl text-slate-300 font-medium">
+              ひかりと いっしょに めぐる、ひろい うちゅうと じかんの たびです
+            </p>
+            <p data-lang="en" class="text-base md:text-xl text-slate-300 font-medium">
+              A journey across boundless space and time at nature's ultimate speed limit
+            </p>
+          </div>
+        </div>
+
+        <!-- Foreground Rotating Solar System -->
+        <div class="lg:col-span-5 flex items-center justify-center">
+          <div class="foreground-celestial solar-system-stage">
+            <div class="sun-core-s1"></div>
+            <div class="orbit-ring orbit-1">
+              <div class="w-4 h-4 rounded-full bg-sky-400 shadow-[0_0_12px_#38bdf8] absolute -top-2 left-1/2 -translate-x-1/2"></div>
+            </div>
+            <div class="orbit-ring orbit-2">
+              <div class="w-5 h-5 rounded-full bg-[#e60012] shadow-[0_0_15px_#e60012] absolute -bottom-2.5 left-1/2 -translate-x-1/2"></div>
+            </div>
+            <div class="orbit-ring orbit-3">
+              <div class="w-6 h-6 rounded-full bg-amber-300 shadow-[0_0_16px_#fcd34d] absolute top-1/2 -right-3 -translate-y-1/2"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Footer -->
+      <footer class="relative z-40 flex items-center justify-between text-xs text-slate-400 border-t border-white/10 pt-3">
+        <span><span class="text-[#e60012]">&lt;</span> SCROLL / SWIPE / ARROW KEYS <span class="text-[#e60012]">&gt;</span></span>
+        <span class="hidden sm:inline">01 — INTRODUCTION</span>
+      </footer>
+    </section>
+
+    <!-- ========================================================================
+         SLIDE 02: WHAT IS THE SPEED OF LIGHT?
+         ======================================================================== -->
+    <section class="slide-section lang-mn px-6 md:px-16 py-6 md:py-10" data-index="1">
+      <header class="relative z-40 flex flex-wrap items-center justify-between gap-4 border-b border-white/15 pb-4">
+        <div class="flex items-center gap-3 font-display text-xs md:text-sm font-extrabold tracking-[0.18em]">
+          <span class="rosso-beacon"></span>
+          <span><span class="text-[#e60012]">&lt;</span> ROSSO COSMOS // 02 <span class="text-[#e60012]">&gt;</span></span>
+        </div>
+        <div class="flex flex-wrap items-center gap-1.5 md:gap-2">
+          <button class="lang-btn active" data-set-lang="mn" onclick="cascadeLanguage(1, 'mn')">МОНГОЛ</button>
+          <button class="lang-btn" data-set-lang="ja" onclick="cascadeLanguage(1, 'ja')">日本語</button>
+          <button class="lang-btn" data-set-lang="hira" onclick="cascadeLanguage(1, 'hira')">ひらがな</button>
+          <button class="lang-btn" data-set-lang="en" onclick="cascadeLanguage(1, 'en')">ENGLISH</button>
+        </div>
+      </header>
+
+      <div class="relative z-20 flex-1 grid grid-cols-1 lg:grid-cols-12 items-center gap-8 my-auto max-w-7xl w-full mx-auto">
+        <div class="lg:col-span-7 flex flex-col justify-center">
+          <p data-lang="mn" class="font-display text-sm font-extrabold tracking-widest text-[#e60012] mb-2">&lt; ГЭРЛИЙН ХУРД ГЭЖ ЮУ ВЭ? &gt;</p>
+          <p data-lang="ja" class="font-display text-sm font-extrabold tracking-widest text-[#e60012] mb-2">&lt; 光の速さとは？ &gt;</p>
+          <p data-lang="hira" class="font-display text-sm font-extrabold tracking-widest text-[#e60012] mb-2">&lt; ひかりの はやさとは？ &gt;</p>
+          <p data-lang="en" class="font-display text-sm font-extrabold tracking-widest text-[#e60012] mb-2">&lt; WHAT IS THE SPEED OF LIGHT? &gt;</p>
+
+          <div data-lang="mn" class="font-display text-4xl sm:text-6xl lg:text-7xl font-black text-white leading-none my-2">
+            300,000 <span class="text-[#e60012]">км/сек</span>
+          </div>
+          <div data-lang="ja" class="font-display text-4xl sm:text-6xl lg:text-7xl font-black text-white leading-none my-2">
+            秒速 <span class="text-[#e60012]">約30万km</span>
+          </div>
+          <div data-lang="hira" class="font-display text-4xl sm:text-6xl lg:text-6xl font-black text-white leading-none my-2">
+            1びょうに <span class="text-[#e60012]">30まんkm</span>
+          </div>
+          <div data-lang="en" class="font-display text-4xl sm:text-6xl lg:text-7xl font-black text-white leading-none my-2">
+            300,000 <span class="text-[#e60012]">km/s</span>
+          </div>
+
+          <div class="mt-6 bg-white/5 border border-white/15 rounded-2xl p-5 md:p-6 backdrop-blur-md">
+            <p data-lang="mn" class="text-lg md:text-2xl font-bold text-white mb-2">
+              1 секундэд Дэлхийг <span class="text-[#e60012]">7.5 удаа</span> тойрно
+            </p>
+            <p data-lang="ja" class="text-lg md:text-2xl font-bold text-white mb-2">
+              わずか1秒間で、地球を<span class="text-[#e60012]">7周半</span>するスピードです
+            </p>
+            <p data-lang="hira" class="text-lg md:text-2xl font-bold text-white mb-2">
+              たった 1びょうで、ちきゅうを <span class="text-[#e60012]">7しゅうはん</span> まわります
+            </p>
+            <p data-lang="en" class="text-lg md:text-2xl font-bold text-white mb-2">
+              Circles Earth <span class="text-[#e60012]">7.5 times</span> in a single second
+            </p>
+
+            <p data-lang="mn" class="text-sm md:text-base text-slate-300">
+              Орчлон ертөнцөд гэрлээс хурдан зүйл үгүй. Тиймээс бид оддын зайг гэрлийн туулах хугацаагаар хэмждэг.
+            </p>
+            <p data-lang="ja" class="text-sm md:text-base text-slate-300">
+              宇宙でこれより速いものはありません。そのため宇宙では「光がどれくらいの時間で届くか」で距離を測ります。
+            </p>
+            <p data-lang="hira" class="text-sm md:text-base text-slate-300">
+              うちゅうで いちばん はやい スピードです。だから「ひかりが とどく じかん」で きょりを はかります。
+            </p>
+            <p data-lang="en" class="text-sm md:text-base text-slate-300">
+              Nothing in the universe travels faster, making light travel time the ultimate cosmic ruler.
+            </p>
+          </div>
+        </div>
+
+        <!-- Foreground 3D Earth + 7.5x/sec Light Beam -->
+        <div class="lg:col-span-5 flex items-center justify-center">
+          <div class="foreground-celestial relative flex items-center justify-center">
+            <div class="earth-sphere">
+              <div class="earth-continents"></div>
+            </div>
+            <div class="light-beam-ring"></div>
+            <div class="absolute -bottom-8 font-display text-xs font-bold tracking-widest text-sky-300 bg-black/70 px-3 py-1 rounded-full border border-sky-400/30">
+              7.5 ORBITS / SEC
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <footer class="relative z-40 flex items-center justify-between text-xs text-slate-400 border-t border-white/10 pt-3">
+        <span><span class="text-[#e60012]">&lt;</span> C = 299,792,458 M/S <span class="text-[#e60012]">&gt;</span></span>
+        <span>02 — VELOCITY LIMIT</span>
+      </footer>
+    </section>
+
+    <!-- ========================================================================
+         SLIDE 03: EARTH TO THE MOON (1.3 SECONDS)
+         ======================================================================== -->
+    <section class="slide-section lang-mn px-6 md:px-16 py-6 md:py-10" data-index="2">
+      <header class="relative z-40 flex flex-wrap items-center justify-between gap-4 border-b border-white/15 pb-4">
+        <div class="flex items-center gap-3 font-display text-xs md:text-sm font-extrabold tracking-[0.18em]">
+          <span class="rosso-beacon"></span>
+          <span><span class="text-[#e60012]">&lt;</span> ROSSO COSMOS // 03 <span class="text-[#e60012]">&gt;</span></span>
+        </div>
+        <div class="flex flex-wrap items-center gap-1.5 md:gap-2">
+          <button class="lang-btn active" data-set-lang="mn" onclick="cascadeLanguage(2, 'mn')">МОНГОЛ</button>
+          <button class="lang-btn" data-set-lang="ja" onclick="cascadeLanguage(2, 'ja')">日本語</button>
+          <button class="lang-btn" data-set-lang="hira" onclick="cascadeLanguage(2, 'hira')">ひらがな</button>
+          <button class="lang-btn" data-set-lang="en" onclick="cascadeLanguage(2, 'en')">ENGLISH</button>
+        </div>
+      </header>
+
+      <div class="relative z-20 flex-1 grid grid-cols-1 lg:grid-cols-12 items-center gap-8 my-auto max-w-7xl w-full mx-auto">
+        <!-- Foreground 3D Moon -->
+        <div class="lg:col-span-5 flex items-center justify-center order-2 lg:order-1">
+          <div class="foreground-celestial relative flex flex-col items-center">
+            <div class="moon-sphere">
+              <div class="moon-craters"></div>
+            </div>
+            <!-- Light Pulse Bar -->
+            <div class="mt-6 w-64 flex items-center gap-2">
+              <span class="w-3 h-3 rounded-full bg-sky-400"></span>
+              <div class="flex-1 h-1 bg-white/15 rounded-full overflow-hidden relative">
+                <div class="h-full bg-[#e60012] w-1/2 animate-ping"></div>
+              </div>
+              <span class="w-3 h-3 rounded-full bg-slate-200"></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="lg:col-span-7 flex flex-col justify-center order-1 lg:order-2">
+          <p data-lang="mn" class="font-display text-sm font-extrabold tracking-widest text-[#e60012] mb-2">&lt; ДЭЛХИЙГЭЭС САР ХҮРТЭЛ &gt;</p>
+          <p data-lang="ja" class="font-display text-sm font-extrabold tracking-widest text-[#e60012] mb-2">&lt; 地球から月まで &gt;</p>
+          <p data-lang="hira" class="font-display text-sm font-extrabold tracking-widest text-[#e60012] mb-2">&lt; ちきゅうから つきまで &gt;</p>
+          <p data-lang="en" class="font-display text-sm font-extrabold tracking-widest text-[#e60012] mb-2">&lt; EARTH TO THE MOON &gt;</p>
+
+          <div data-lang="mn" class="font-display text-5xl sm:text-7xl font-black text-sky-400 leading-none my-2">
+            1.3 секунд
+          </div>
+          <div data-lang="ja" class="font-display text-5xl sm:text-7xl font-black text-sky-400 leading-none my-2">
+            約1.3秒
+          </div>
+          <div data-lang="hira" class="font-display text-5xl sm:text-7xl font-black text-sky-400 leading-none my-2">
+            やく 1.3びょう
+          </div>
+          <div data-lang="en" class="font-display text-5xl sm:text-7xl font-black text-sky-400 leading-none my-2">
+            1.3 Seconds
+          </div>
+
+          <div class="mt-6 space-y-3 bg-white/5 border border-white/15 rounded-2xl p-5 md:p-6 backdrop-blur-md">
+            <p data-lang="mn" class="text-lg md:text-xl font-bold text-white">
+              Зай: <span class="text-[#e60012]">384,400 км</span>
+            </p>
+            <p data-lang="ja" class="text-lg md:text-xl font-bold text-white">
+              距離： <span class="text-[#e60012]">約38万4,400km</span>
+            </p>
+            <p data-lang="hira" class="text-lg md:text-xl font-bold text-white">
+              きょり： <span class="text-[#e60012]">やく 38まん 4,400km</span>
+            </p>
+            <p data-lang="en" class="text-lg md:text-xl font-bold text-white">
+              Distance: <span class="text-[#e60012]">384,400 km</span>
+            </p>
+
+            <p data-lang="mn" class="text-sm md:text-base text-slate-300">
+              Бидний шөнийн тэнгэрт харж буй Сар бол яг одоогийнх биш, харин 1.3 секундийн өмнөх дүр төрх юм.
+            </p>
+            <p data-lang="ja" class="text-sm md:text-base text-slate-300">
+              私たちが夜空で見ている月は、「今」の姿ではなく、1.3秒前の過去の姿を見ています。
+            </p>
+            <p data-lang="hira" class="text-sm md:text-base text-slate-300">
+              よぞらで みている つきは、「いま」ではなく、1.3びょう まえの すがたです。
+            </p>
+            <p data-lang="en" class="text-sm md:text-base text-slate-300">
+              Whenever you look up at the Moon, you are seeing it as it appeared 1.3 seconds ago.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <footer class="relative z-40 flex items-center justify-between text-xs text-slate-400 border-t border-white/10 pt-3">
+        <span><span class="text-[#e60012]">&lt;</span> LUNAR DISTANCE // 384,400 KM <span class="text-[#e60012]">&gt;</span></span>
+        <span>03 — NEAREST NEIGHBOR</span>
+      </footer>
+    </section>
+
+    <!-- ========================================================================
+         SLIDE 04: THE SUN & SOLAR SYSTEM (NEPTUNE)
+         ======================================================================== -->
+    <section class="slide-section lang-mn px-6 md:px-16 py-6 md:py-10" data-index="3">
+      <header class="relative z-40 flex flex-wrap items-center justify-between gap-4 border-b border-white/15 pb-4">
+        <div class="flex items-center gap-3 font-display text-xs md:text-sm font-extrabold tracking-[0.18em]">
+          <span class="rosso-beacon"></span>
+          <span><span class="text-[#e60012]">&lt;</span> ROSSO COSMOS // 04 <span class="text-[#e60012]">&gt;</span></span>
+        </div>
+        <div class="flex flex-wrap items-center gap-1.5 md:gap-2">
+          <button class="lang-btn active" data-set-lang="mn" onclick="cascadeLanguage(3, 'mn')">МОНГОЛ</button>
+          <button class="lang-btn" data-set-lang="ja" onclick="cascadeLanguage(3, 'ja')">日本語</button>
+          <button class="lang-btn" data-set-lang="hira" onclick="cascadeLanguage(3, 'hira')">ひらがな</button>
+          <button class="lang-btn" data-set-lang="en" onclick="cascadeLanguage(3, 'en')">ENGLISH</button>
+        </div>
+      </header>
+
+      <div class="relative z-20 flex-1 grid grid-cols-1 lg:grid-cols-12 items-center gap-8 my-auto max-w-7xl w-full mx-auto">
+        <div class="lg:col-span-7 flex flex-col justify-center">
+          <p data-lang="mn" class="font-display text-sm font-extrabold tracking-widest text-[#e60012] mb-2">&lt; НАР БА НАРНЫ АЙМАГ &gt;</p>
+          <p data-lang="ja" class="font-display text-sm font-extrabold tracking-widest text-[#e60012] mb-2">&lt; 太陽と太陽系の広がり &gt;</p>
+          <p data-lang="hira" class="font-display text-sm font-extrabold tracking-widest text-[#e60012] mb-2">&lt; たいようと たいようけいの ひろがり &gt;</p>
+          <p data-lang="en" class="font-display text-sm font-extrabold tracking-widest text-[#e60012] mb-2">&lt; THE SUN &amp; SOLAR SYSTEM &gt;</p>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-3">
+            <!-- Sun Card -->
+            <div class="bg-white/5 border border-amber-400/35 rounded-2xl p-5 backdrop-blur-md">
+              <span class="text-xs font-display font-extrabold tracking-widest text-amber-400">01 // THE SUN</span>
+              <h3 data-lang="mn" class="text-xl font-bold text-white mt-1">Нар (150 сая км)</h3>
+              <h3 data-lang="ja" class="text-xl font-bold text-white mt-1">太陽（約1億5,000万km）</h3>
+              <h3 data-lang="hira" class="text-xl font-bold text-white mt-1">たいよう（1おく5,000まんkm）</h3>
+              <h3 data-lang="en" class="text-xl font-bold text-white mt-1">The Sun (150M km)</h3>
+
+              <p data-lang="mn" class="font-display text-3xl font-black text-amber-400 mt-3">8 мин 20 сек</p>
+              <p data-lang="ja" class="font-display text-3xl font-black text-amber-400 mt-3">約8分20秒</p>
+              <p data-lang="hira" class="font-display text-3xl font-black text-amber-400 mt-3">やく 8ぷん20びょう</p>
+              <p data-lang="en" class="font-display text-3xl font-black text-amber-400 mt-3">8 min 20 sec</p>
+
+              <p data-lang="mn" class="text-xs md:text-sm text-slate-300 mt-2">Нар унтарвал бид 8 минут 20 секундийн дараа л мэднэ.</p>
+              <p data-lang="ja" class="text-xs md:text-sm text-slate-300 mt-2">もし太陽が消えても、地球で気づくのは8分20秒後です。</p>
+              <p data-lang="hira" class="text-xs md:text-sm text-slate-300 mt-2">もし たいようが きえても、8ぷん20びょう しないと きづきません。</p>
+              <p data-lang="en" class="text-xs md:text-sm text-slate-300 mt-2">If the Sun vanished, we wouldn't know for 8 min 20 sec.</p>
+            </div>
+
+            <!-- Neptune Card -->
+            <div class="bg-white/5 border border-sky-400/35 rounded-2xl p-5 backdrop-blur-md">
+              <span class="text-xs font-display font-extrabold tracking-widest text-sky-400">02 // NEPTUNE</span>
+              <h3 data-lang="mn" class="text-xl font-bold text-white mt-1">Далай ван (4.5 тэрбум км)</h3>
+              <h3 data-lang="ja" class="text-xl font-bold text-white mt-1">海王星（約45億km）</h3>
+              <h3 data-lang="hira" class="text-xl font-bold text-white mt-1">かいおうせい（やく 45おくkm）</h3>
+              <h3 data-lang="en" class="text-xl font-bold text-white mt-1">Neptune (4.5B km)</h3>
+
+              <p data-lang="mn" class="font-display text-3xl font-black text-sky-400 mt-3">4 цаг 10 мин</p>
+              <p data-lang="ja" class="font-display text-3xl font-black text-sky-400 mt-3">約4時間10分</p>
+              <p data-lang="hira" class="font-display text-3xl font-black text-sky-400 mt-3">やく 4じかん10ぷん</p>
+              <p data-lang="en" class="font-display text-3xl font-black text-sky-400 mt-3">4 hours 10 min</p>
+
+              <p data-lang="mn" class="text-xs md:text-sm text-slate-300 mt-2">Нарны аймгийн хамгийн захын гарагт гэрэл 4 цаг гаруй явж хүрнэ.</p>
+              <p data-lang="ja" class="text-xs md:text-sm text-slate-300 mt-2">太陽系で一番遠い惑星まで、光でも4時間以上かかります。</p>
+              <p data-lang="hira" class="text-xs md:text-sm text-slate-300 mt-2">いちばん とおい わくせいまで、ひかりでも 4じかん いじょう かかります。</p>
+              <p data-lang="en" class="text-xs md:text-sm text-slate-300 mt-2">Light takes over 4 hours to reach our outermost planet.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Foreground Radiant Sun & Distant Neptune -->
+        <div class="lg:col-span-5 flex items-center justify-center">
+          <div class="foreground-celestial sun-neptune-group">
+            <div class="sun-giant"></div>
+            <div class="flex-1 h-0.5 bg-gradient-to-r from-amber-400 via-[#e60012] to-sky-400 mx-3 relative">
+              <span class="absolute -top-6 left-1/2 -translate-x-1/2 text-[10px] font-display font-bold tracking-widest text-white/80 whitespace-nowrap">
+                4H 10M LIGHT
+              </span>
+            </div>
+            <div class="neptune-planet"></div>
+          </div>
+        </div>
+      </div>
+
+      <footer class="relative z-40 flex items-center justify-between text-xs text-slate-400 border-t border-white/10 pt-3">
+        <span><span class="text-[#e60012]">&lt;</span> SOLAR SYSTEM BOUNDARY <span class="text-[#e60012]">&gt;</span></span>
+        <span>04 — PLANETARY SCALE</span>
+      </footer>
+    </section>
+
+    <!-- ========================================================================
+         SLIDE 05: NEAREST STAR — PROXIMA CENTAURI (4.24 LIGHT-YEARS)
+         ======================================================================== -->
+    <section class="slide-section lang-mn px-6 md:px-16 py-6 md:py-10" data-index="4">
+      <header class="relative z-40 flex flex-wrap items-center justify-between gap-4 border-b border-white/15 pb-4">
+        <div class="flex items-center gap-3 font-display text-xs md:text-sm font-extrabold tracking-[0.18em]">
+          <span class="rosso-beacon"></span>
+          <span><span class="text-[#e60012]">&lt;</span> ROSSO COSMOS // 05 <span class="text-[#e60012]">&gt;</span></span>
+        </div>
+        <div class="flex flex-wrap items-center gap-1.5 md:gap-2">
+          <button class="lang-btn active" data-set-lang="mn" onclick="cascadeLanguage(4, 'mn')">МОНГОЛ</button>
+          <button class="lang-btn" data-set-lang="ja" onclick="cascadeLanguage(4, 'ja')">日本語</button>
+          <button class="lang-btn" data-set-lang="hira" onclick="cascadeLanguage(4, 'hira')">ひらがな</button>
+          <button class="lang-btn" data-set-lang="en" onclick="cascadeLanguage(4, 'en')">ENGLISH</button>
+        </div>
+      </header>
+
+      <div class="relative z-20 flex-1 grid grid-cols-1 lg:grid-cols-12 items-center gap-8 my-auto max-w-7xl w-full mx-auto">
+        <!-- Foreground Red Dwarf Proxima Centauri -->
+        <div class="lg:col-span-5 flex items-center justify-center order-2 lg:order-1">
+          <div class="foreground-celestial relative flex items-center justify-center">
+            <div class="proxima-star">
+              <div class="proxima-corona"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="lg:col-span-7 flex flex-col justify-center order-1 lg:order-2">
+          <p data-lang="mn" class="font-display text-sm font-extrabold tracking-widest text-[#e60012] mb-2">&lt; ХАМГИЙН ОЙРЫН ОД — ПРОКСИМА ЦЕНТАВР &gt;</p>
+          <p data-lang="ja" class="font-display text-sm font-extrabold tracking-widest text-[#e60012] mb-2">&lt; 太陽の次に近い星 — プロキシマ・ケンタウリ &gt;</p>
+          <p data-lang="hira" class="font-display text-sm font-extrabold tracking-widest text-[#e60012] mb-2">&lt; いちばん ちかい ほし — プロキシマ・ケンタウリ &gt;</p>
+          <p data-lang="en" class="font-display text-sm font-extrabold tracking-widest text-[#e60012] mb-2">&lt; NEAREST STAR — PROXIMA CENTAURI &gt;</p>
+
+          <div data-lang="mn" class="font-display text-4xl sm:text-6xl lg:text-7xl font-black text-[#e60012] leading-none my-2">
+            4.24 гэрлийн жил
+          </div>
+          <div data-lang="ja" class="font-display text-4xl sm:text-6xl lg:text-7xl font-black text-[#e60012] leading-none my-2">
+            約4.24光年
+          </div>
+          <div data-lang="hira" class="font-display text-4xl sm:text-6xl lg:text-7xl font-black text-[#e60012] leading-none my-2">
+            やく 4.24こうねん
+          </div>
+          <div data-lang="en" class="font-display text-4xl sm:text-6xl lg:text-7xl font-black text-[#e60012] leading-none my-2">
+            4.24 Light-Years
+          </div>
+
+          <div class="mt-6 space-y-3 bg-white/5 border border-white/15 rounded-2xl p-5 md:p-6 backdrop-blur-md">
+            <p data-lang="mn" class="text-lg md:text-xl font-bold text-white">
+              Зай: <span class="text-amber-400">40 их наяд км</span> (40,000,000,000,000 км)
+            </p>
+            <p data-lang="ja" class="text-lg md:text-xl font-bold text-white">
+              距離： <span class="text-amber-400">約40兆km</span>（40,000,000,000,000 km）
+            </p>
+            <p data-lang="hira" class="text-lg md:text-xl font-bold text-white">
+              きょり： <span class="text-amber-400">やく 40ちょうkm</span>
+            </p>
+            <p data-lang="en" class="text-lg md:text-xl font-bold text-white">
+              Distance: <span class="text-amber-400">40 Trillion km</span>
+            </p>
+
+            <p data-lang="mn" class="text-sm md:text-base text-slate-300">
+              Нарны дараах хамгийн ойр орших од хүртэл гэрэл 4 жил 3 сар тасралтгүй аялж байж хүрдэг.
+            </p>
+            <p data-lang="ja" class="text-sm md:text-base text-slate-300">
+              太陽のすぐ隣の星でさえ、光の速さで4年と3ヶ月もかかり、現在のロケットでは約7万年もかかります。
+            </p>
+            <p data-lang="hira" class="text-sm md:text-base text-slate-300">
+              すぐ となりの ほしでも、ひかりで 4ねんと 3かげつ かかります。ロケットなら 7まんねんも かかります。
+            </p>
+            <p data-lang="en" class="text-sm md:text-base text-slate-300">
+              Even our closest stellar neighbor lies over 4 years away at light speed—or 70,000 years by modern spacecraft.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <footer class="relative z-40 flex items-center justify-between text-xs text-slate-400 border-t border-white/10 pt-3">
+        <span><span class="text-[#e60012]">&lt;</span> INTERSTELLAR NEIGHBORHOOD <span class="text-[#e60012]">&gt;</span></span>
+        <span>05 — ALPHA CENTAURI SYSTEM</span>
+      </footer>
+    </section>
+
+    <!-- ========================================================================
+         SLIDE 06: THE MILKY WAY GALAXY (100,000 LIGHT-YEARS)
+         ======================================================================== -->
+    <section class="slide-section lang-mn px-6 md:px-16 py-6 md:py-10" data-index="5">
+      <header class="relative z-40 flex flex-wrap items-center justify-between gap-4 border-b border-white/15 pb-4">
+        <div class="flex items-center gap-3 font-display text-xs md:text-sm font-extrabold tracking-[0.18em]">
+          <span class="rosso-beacon"></span>
+          <span><span class="text-[#e60012]">&lt;</span> ROSSO COSMOS // 06 <span class="text-[#e60012]">&gt;</span></span>
+        </div>
+        <div class="flex flex-wrap items-center gap-1.5 md:gap-2">
+          <button class="lang-btn active" data-set-lang="mn" onclick="cascadeLanguage(5, 'mn')">МОНГОЛ</button>
+          <button class="lang-btn" data-set-lang="ja" onclick="cascadeLanguage(5, 'ja')">日本語</button>
+          <button class="lang-btn" data-set-lang="hira" onclick="cascadeLanguage(5, 'hira')">ひらがな</button>
+          <button class="lang-btn" data-set-lang="en" onclick="cascadeLanguage(5, 'en')">ENGLISH</button>
+        </div>
+      </header>
+
+      <div class="relative z-20 flex-1 grid grid-cols-1 lg:grid-cols-12 items-center gap-8 my-auto max-w-7xl w-full mx-auto">
+        <div class="lg:col-span-7 flex flex-col justify-center">
+          <p data-lang="mn" class="font-display text-sm font-extrabold tracking-widest text-[#e60012] mb-2">&lt; ТЭНГЭРИЙН ЗААДАС ГАЛАКТИК &gt;</p>
+          <p data-lang="ja" class="font-display text-sm font-extrabold tracking-widest text-[#e60012] mb-2">&lt; 私たちが住む「天の川銀河」 &gt;</p>
+          <p data-lang="hira" class="font-display text-sm font-extrabold tracking-widest text-[#e60012] mb-2">&lt; わたしたちが すむ「あまのがわ ぎんが」 &gt;</p>
+          <p data-lang="en" class="font-display text-sm font-extrabold tracking-widest text-[#e60012] mb-2">&lt; THE MILKY WAY GALAXY &gt;</p>
+
+          <div data-lang="mn" class="font-display text-4xl sm:text-6xl font-black text-sky-400 leading-tight my-2">
+            100,000 гэрлийн жил
+          </div>
+          <div data-lang="ja" class="font-display text-4xl sm:text-6xl font-black text-sky-400 leading-tight my-2">
+            直径 約10万光年
+          </div>
+          <div data-lang="hira" class="font-display text-4xl sm:text-6xl font-black text-sky-400 leading-tight my-2">
+            はば やく10まんこうねん
+          </div>
+          <div data-lang="en" class="font-display text-4xl sm:text-6xl font-black text-sky-400 leading-tight my-2">
+            100,000 Light-Years
+          </div>
+
+          <div class="mt-6 space-y-3 bg-white/5 border border-white/15 rounded-2xl p-5 md:p-6 backdrop-blur-md">
+            <p data-lang="mn" class="text-lg md:text-xl font-bold text-white">
+              Оддын тоо: <span class="text-[#e60012]">100 тэрбум гаруй од</span>
+            </p>
+            <p data-lang="ja" class="text-lg md:text-xl font-bold text-white">
+              星の数： <span class="text-[#e60012]">約1,000億〜4,000億個</span>の太陽のような星
+            </p>
+            <p data-lang="hira" class="text-lg md:text-xl font-bold text-white">
+              ほしの かず： <span class="text-[#e60012]">1,000おくこ いじょう</span>の ほしが あります
+            </p>
+            <p data-lang="en" class="text-lg md:text-xl font-bold text-white">
+              Population: <span class="text-[#e60012]">100+ Billion Stars</span>
+            </p>
+
+            <p data-lang="mn" class="text-sm md:text-base text-slate-300">
+              Манай галактикийн нэг захаас нөгөө зах хүртэл гэрэл 100,000 жил аялна. Хүн төрөлхтний түүхээс ч урт хугацаа!
+            </p>
+            <p data-lang="ja" class="text-sm md:text-base text-slate-300">
+              銀河の端から端まで、光でも10万年かかります。人類の歴史とほぼ同じ長さの時間です。
+            </p>
+            <p data-lang="hira" class="text-sm md:text-base text-slate-300">
+              ぎんがの はしから はしまで、ひかりでも 10まんねん かかります。じんるいの れきしと おなじ ながさです。
+            </p>
+            <p data-lang="en" class="text-sm md:text-base text-slate-300">
+              Crossing our home galaxy from edge to edge takes light 100,000 years—spanning the entire history of modern humans.
+            </p>
+          </div>
+        </div>
+
+        <!-- Foreground Rotating Spiral Galaxy -->
+        <div class="lg:col-span-5 flex items-center justify-center">
+          <div class="foreground-celestial">
+            <div class="galaxy-disc-wrapper">
+              <div class="galaxy-spiral"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <footer class="relative z-40 flex items-center justify-between text-xs text-slate-400 border-t border-white/10 pt-3">
+        <span><span class="text-[#e60012]">&lt;</span> GALACTIC DIAMETER // 10^5 LY <span class="text-[#e60012]">&gt;</span></span>
+        <span>06 — HOME GALAXY</span>
+      </footer>
+    </section>
+
+    <!-- ========================================================================
+         SLIDE 07: THE OBSERVABLE UNIVERSE & INTERACTIVE SUMMARY TABLE
+         ======================================================================== -->
+    <section class="slide-section lang-mn px-6 md:px-16 py-5 md:py-8" data-index="6">
+      <header class="relative z-40 flex flex-wrap items-center justify-between gap-4 border-b border-white/15 pb-3">
+        <div class="flex items-center gap-3 font-display text-xs md:text-sm font-extrabold tracking-[0.18em]">
+          <span class="rosso-beacon"></span>
+          <span><span class="text-[#e60012]">&lt;</span> ROSSO COSMOS // 07 <span class="text-[#e60012]">&gt;</span></span>
+        </div>
+        <div class="flex flex-wrap items-center gap-1.5 md:gap-2">
+          <button class="lang-btn active" data-set-lang="mn" onclick="cascadeLanguage(6, 'mn')">МОНГОЛ</button>
+          <button class="lang-btn" data-set-lang="ja" onclick="cascadeLanguage(6, 'ja')">日本語</button>
+          <button class="lang-btn" data-set-lang="hira" onclick="cascadeLanguage(6, 'hira')">ひらがな</button>
+          <button class="lang-btn" data-set-lang="en" onclick="cascadeLanguage(6, 'en')">ENGLISH</button>
+        </div>
+      </header>
+
+      <div class="relative z-20 flex-1 grid grid-cols-1 lg:grid-cols-12 items-center gap-6 my-auto max-w-7xl w-full mx-auto">
+        <div class="lg:col-span-8 flex flex-col justify-center">
+          <p data-lang="mn" class="font-display text-xs md:text-sm font-extrabold tracking-widest text-[#e60012] mb-1">&lt; АЖИГЛАГДАХ ОРЧЛОН ЕРТӨНЦ БА ДҮГНЭЛТ &gt;</p>
+          <p data-lang="ja" class="font-display text-xs md:text-sm font-extrabold tracking-widest text-[#e60012] mb-1">&lt; 観測可能な宇宙の広さとまとめ &gt;</p>
+          <p data-lang="hira" class="font-display text-xs md:text-sm font-extrabold tracking-widest text-[#e60012] mb-1">&lt; みえる うちゅうの おおきさと まとめ &gt;</p>
+          <p data-lang="en" class="font-display text-xs md:text-sm font-extrabold tracking-widest text-[#e60012] mb-1">&lt; OBSERVABLE UNIVERSE &amp; SUMMARY &gt;</p>
+
+          <div class="flex flex-wrap items-baseline gap-4 my-1">
+            <h2 data-lang="mn" class="font-display text-3xl sm:text-5xl font-black text-white">
+              93 тэрбум гэрлийн жил
+            </h2>
+            <h2 data-lang="ja" class="font-display text-3xl sm:text-5xl font-black text-white">
+              直径 約930億光年
+            </h2>
+            <h2 data-lang="hira" class="font-display text-3xl sm:text-5xl font-black text-white">
+              はば やく930おくこうねん
+            </h2>
+            <h2 data-lang="en" class="font-display text-3xl sm:text-5xl font-black text-white">
+              93 Billion Light-Years
+            </h2>
+
+            <span data-lang="mn" class="text-sm font-bold text-sky-400 bg-sky-500/10 border border-sky-400/30 px-3 py-1 rounded-full">Нас: 13.8 тэрбум жил</span>
+            <span data-lang="ja" class="text-sm font-bold text-sky-400 bg-sky-500/10 border border-sky-400/30 px-3 py-1 rounded-full">宇宙の年齢：約138億年</span>
+            <span data-lang="hira" class="text-sm font-bold text-sky-400 bg-sky-500/10 border border-sky-400/30 px-3 py-1 rounded-full">うちゅうの ねんれい：138おくねん</span>
+            <span data-lang="en" class="text-sm font-bold text-sky-400 bg-sky-500/10 border border-sky-400/30 px-3 py-1 rounded-full">Age: 13.8 Billion Years</span>
+          </div>
+
+          <!-- Interactive Quick-Comparison Recap Table -->
+          <div class="mt-3 overflow-x-auto bg-white/5 border border-white/15 rounded-2xl p-3 md:p-4 backdrop-blur-md">
+            <table class="w-full text-left border-collapse text-xs sm:text-sm">
+              <thead>
+                <tr class="border-b border-white/15 text-slate-400 font-display">
+                  <th class="py-2 px-2">TARGET</th>
+                  <th class="py-2 px-2 text-right">LIGHT TRAVEL TIME</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-white/10">
+                <tr class="hover:bg-white/5 transition">
+                  <td class="py-2 px-2 font-semibold">
+                    <span data-lang="mn">01. Сар (Moon)</span>
+                    <span data-lang="ja">01. 月（地球から38万km）</span>
+                    <span data-lang="hira">01. つき（ちきゅうから 38まんkm）</span>
+                    <span data-lang="en">01. The Moon</span>
+                  </td>
+                  <td class="py-2 px-2 text-right font-display font-bold text-sky-400">
+                    <span data-lang="mn">1.3 секунд</span>
+                    <span data-lang="ja">1.3秒</span>
+                    <span data-lang="hira">1.3びょう</span>
+                    <span data-lang="en">1.3 sec</span>
+                  </td>
+                </tr>
+                <tr class="hover:bg-white/5 transition">
+                  <td class="py-2 px-2 font-semibold">
+                    <span data-lang="mn">02. Нар (Sun)</span>
+                    <span data-lang="ja">02. 太陽（1億5,000万km）</span>
+                    <span data-lang="hira">02. たいよう（1おく5,000まんkm）</span>
+                    <span data-lang="en">02. The Sun</span>
+                  </td>
+                  <td class="py-2 px-2 text-right font-display font-bold text-amber-400">
+                    <span data-lang="mn">8 мин 20 сек</span>
+                    <span data-lang="ja">8分20秒</span>
+                    <span data-lang="hira">8ぷん20びょう</span>
+                    <span data-lang="en">8 min 20 sec</span>
+                  </td>
+                </tr>
+                <tr class="hover:bg-white/5 transition">
+                  <td class="py-2 px-2 font-semibold">
+                    <span data-lang="mn">03. Далай ван (Neptune)</span>
+                    <span data-lang="ja">03. 海王星（太陽系の端）</span>
+                    <span data-lang="hira">03. かいおうせい（たいようけいの はし）</span>
+                    <span data-lang="en">03. Neptune</span>
+                  </td>
+                  <td class="py-2 px-2 text-right font-display font-bold text-sky-300">
+                    <span data-lang="mn">4 цаг 10 мин</span>
+                    <span data-lang="ja">4時間10分</span>
+                    <span data-lang="hira">4じかん10ぷん</span>
+                    <span data-lang="en">4 hr 10 min</span>
+                  </td>
+                </tr>
+                <tr class="hover:bg-white/5 transition">
+                  <td class="py-2 px-2 font-semibold">
+                    <span data-lang="mn">04. Проксима Центавр</span>
+                    <span data-lang="ja">04. プロキシマ・ケンタウリ（隣の星）</span>
+                    <span data-lang="hira">04. プロキシマ・ケンタウリ（となりの ほし）</span>
+                    <span data-lang="en">04. Proxima Centauri</span>
+                  </td>
+                  <td class="py-2 px-2 text-right font-display font-bold text-[#e60012]">
+                    <span data-lang="mn">4.24 жил</span>
+                    <span data-lang="ja">4.24年</span>
+                    <span data-lang="hira">4.24ねん</span>
+                    <span data-lang="en">4.24 years</span>
+                  </td>
+                </tr>
+                <tr class="hover:bg-white/5 transition">
+                  <td class="py-2 px-2 font-semibold">
+                    <span data-lang="mn">05. Тэнгэрийн заадас галактик</span>
+                    <span data-lang="ja">05. 天の川銀河の直径</span>
+                    <span data-lang="hira">05. あまのがわ ぎんがの はば</span>
+                    <span data-lang="en">05. Milky Way Galaxy</span>
+                  </td>
+                  <td class="py-2 px-2 text-right font-display font-bold text-purple-300">
+                    <span data-lang="mn">100,000 жил</span>
+                    <span data-lang="ja">10万年</span>
+                    <span data-lang="hira">10まんねん</span>
+                    <span data-lang="en">100,000 years</span>
+                  </td>
+                </tr>
+                <tr class="bg-[#e60012]/15">
+                  <td class="py-2 px-2 font-bold text-white">
+                    <span data-lang="mn">06. Ажиглагдах орчлон ертөнц</span>
+                    <span data-lang="ja">06. 観測可能な宇宙全体</span>
+                    <span data-lang="hira">06. みえる うちゅう ぜんたい</span>
+                    <span data-lang="en">06. Observable Universe</span>
+                  </td>
+                  <td class="py-2 px-2 text-right font-display font-black text-[#e60012]">
+                    <span data-lang="mn">93 тэрбум г.ж</span>
+                    <span data-lang="ja">930億光年</span>
+                    <span data-lang="hira">930おくこうねん</span>
+                    <span data-lang="en">93B light-years</span>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Foreground Observable Universe Sphere -->
+        <div class="lg:col-span-4 flex flex-col items-center justify-center">
+          <div class="foreground-celestial relative flex flex-col items-center">
+            <div class="universe-sphere">
+              <div class="cosmic-web-mesh"></div>
+            </div>
+            <p data-lang="mn" class="mt-4 text-center text-xs md:text-sm font-bold text-slate-200 max-w-xs">
+              "Оддыг харах нь өнгөрсөн цаг хугацаа руу харахтай ижил юм."
+            </p>
+            <p data-lang="ja" class="mt-4 text-center text-xs md:text-sm font-bold text-slate-200 max-w-xs">
+              「星を見ることは、過去の時間を見ることと同じです。」
+            </p>
+            <p data-lang="hira" class="mt-4 text-center text-xs md:text-sm font-bold text-slate-200 max-w-xs">
+              「ほしを みることは、かこの じかんを みることと おなじです。」
+            </p>
+            <p data-lang="en" class="mt-4 text-center text-xs md:text-sm font-bold text-slate-200 max-w-xs">
+              "To look at the stars is to look directly back in time."
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <footer class="relative z-40 flex items-center justify-between text-xs text-slate-400 border-t border-white/10 pt-3">
+        <span><span class="text-[#e60012]">&lt;</span> THANK YOU // ご清聴ありがとうございました <span class="text-[#e60012]">&gt;</span></span>
+        <button onclick="goToSlide(0)" class="text-white hover:text-[#e60012] font-display font-bold cursor-pointer transition">
+          ↑ BACK TO TOP (01)
+        </button>
+      </footer>
+    </section>
+
+  </main>
+
+  <script>
+    /* ==========================================================================
+       1. SINGLE-SLIDE LOCKED NAVIGATION (WHEEL, TOUCH SWIPE, KEYBOARD, DOTS)
+       ========================================================================== */
+    const totalSlides = 7;
+    let currentSlide = 0;
+    let isTransitioning = false;
+    const transitionCooldown = 880; // ms lock so fast wheel never skips slides
+
+    const deckWrapper = document.getElementById('deck-wrapper');
+    const slideCounter = document.getElementById('slide-counter');
+    const slideDotsContainer = document.getElementById('slide-dots');
+    const slides = Array.from(document.querySelectorAll('.slide-section'));
+
+    // Build clickable progress dots
+    for (let i = 0; i < totalSlides; i++) {
+      const dot = document.createElement('button');
+      dot.className = 'w-2.5 h-2.5 rounded-full transition-all duration-300 cursor-pointer ' +
+        (i === 0 ? 'bg-[#e60012] scale-125 shadow-[0_0_8px_#e60012]' : 'bg-white/30 hover:bg-white/70');
+      dot.setAttribute('aria-label', 'Go to slide ' + (i + 1));
+      dot.addEventListener('click', () => goToSlide(i));
+      slideDotsContainer.appendChild(dot);
+    }
+
+    function updateProgressUI() {
+      const numStr = String(currentSlide + 1).padStart(2, '0');
+      const totalStr = String(totalSlides).padStart(2, '0');
+      slideCounter.textContent = `${numStr} / ${totalStr}`;
+
+      const dots = slideDotsContainer.querySelectorAll('button');
+      dots.forEach((dot, idx) => {
+        if (idx === currentSlide) {
+          dot.className = 'w-2.5 h-2.5 rounded-full transition-all duration-300 cursor-pointer bg-[#e60012] scale-125 shadow-[0_0_10px_#e60012]';
+        } else {
+          dot.className = 'w-2.5 h-2.5 rounded-full transition-all duration-300 cursor-pointer bg-white/30 hover:bg-white/70';
+        }
+      });
+    }
+
+    function goToSlide(targetIndex) {
+      if (isTransitioning) return;
+      const clamped = Math.max(0, Math.min(totalSlides - 1, targetIndex));
+      if (clamped === currentSlide) return;
+
+      isTransitioning = true;
+      currentSlide = clamped;
+      deckWrapper.style.transform = `translate3d(0, -${currentSlide * 100}vh, 0)`;
+      updateProgressUI();
+
+      setTimeout(() => {
+        isTransitioning = false;
+      }, transitionCooldown);
+    }
+
+    // Mouse Wheel Listener (Strictly 1 slide per scroll gesture)
+    window.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      if (isTransitioning) return;
+      if (Math.abs(e.deltaY) < 18) return; // Ignore tiny trackpad jitter
+
+      if (e.deltaY > 0) {
+        goToSlide(currentSlide + 1);
+      } else {
+        goToSlide(currentSlide - 1);
+      }
+    }, { passive: false });
+
+    // Keyboard Arrow Keys (Up / Down / Left / Right / Space / PageUp / PageDown)
+    window.addEventListener('keydown', (e) => {
+      if (['ArrowDown', 'ArrowRight', 'PageDown', ' '].includes(e.key)) {
+        e.preventDefault();
+        goToSlide(currentSlide + 1);
+      } else if (['ArrowUp', 'ArrowLeft', 'PageUp'].includes(e.key)) {
+        e.preventDefault();
+        goToSlide(currentSlide - 1);
+      }
+    });
+
+    // Touch Swipe Support for Mobile & Tablet
+    let touchStartY = 0;
+    window.addEventListener('touchstart', (e) => {
+      touchStartY = e.touches[0].clientY;
+    }, { passive: true });
+
+    window.addEventListener('touchend', (e) => {
+      if (isTransitioning) return;
+      const touchEndY = e.changedTouches[0].clientY;
+      const deltaY = touchStartY - touchEndY;
+      if (Math.abs(deltaY) > 45) {
+        if (deltaY > 0) {
+          goToSlide(currentSlide + 1);
+        } else {
+          goToSlide(currentSlide - 1);
+        }
+      }
+    }, { passive: true });
+
+    /* ==========================================================================
+       2. CASCADING MULTI-LANGUAGE SWITCHER
+          Selecting a language on Slide `i` updates Slide `i` through Slide `7`,
+          while keeping Slides `1` through `i - 1` untouched!
+       ========================================================================== */
+    function cascadeLanguage(startIndex, langCode) {
+      for (let i = startIndex; i < slides.length; i++) {
+        const section = slides[i];
+        section.classList.remove('lang-mn', 'lang-ja', 'lang-hira', 'lang-en');
+        section.classList.add('lang-' + langCode);
+
+        // Update active button state on that slide
+        const buttons = section.querySelectorAll('.lang-btn');
+        buttons.forEach((btn) => {
+          if (btn.getAttribute('data-set-lang') === langCode) {
+            btn.classList.add('active');
+          } else {
+            btn.classList.remove('active');
+          }
+        });
+      }
+    }
+
+    /* ==========================================================================
+       3. ANIMATED DEEP-SPACE STARFIELD & ROSSO ORBITAL CANVAS BACKGROUND
+       ========================================================================== */
+    const canvas = document.getElementById('cosmos-canvas');
+    const ctx = canvas.getContext('2d');
+    let stars = [];
+    let width = 0;
+    let height = 0;
+
+    function resizeCanvas() {
+      width = canvas.width = window.innerWidth;
+      height = canvas.height = window.innerHeight;
+      initStars();
+    }
+
+    function initStars() {
+      const count = Math.min(220, Math.floor((width * height) / 7500));
+      stars = [];
+      for (let i = 0; i < count; i++) {
+        stars.push({
+          x: Math.random() * width,
+          y: Math.random() * height,
+          radius: Math.random() * 1.6 + 0.3,
+          alpha: Math.random() * 0.8 + 0.2,
+          twinkleSpeed: (Math.random() * 0.02 + 0.005) * (Math.random() < 0.5 ? 1 : -1),
+          driftX: (Math.random() - 0.5) * 0.12,
+          driftY: (Math.random() - 0.5) * 0.12,
+          isCrimson: Math.random() < 0.09 // Subtle Rosso red stars
+        });
+      }
+    }
+
+    function animateCosmos() {
+      ctx.clearRect(0, 0, width, height);
+
+      // Subtle atmospheric radial glow responding to currentSlide
+      const grad = ctx.createRadialGradient(
+        width * (0.25 + currentSlide * 0.08),
+        height * 0.45,
+        20,
+        width * 0.5,
+        height * 0.5,
+        Math.max(width, height) * 0.8
+      );
+      grad.addColorStop(0, 'rgba(230, 0, 18, 0.08)');
+      grad.addColorStop(0.5, 'rgba(14, 165, 233, 0.04)');
+      grad.addColorStop(1, 'rgba(5, 5, 5, 0)');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, width, height);
+
+      // Draw & animate stars
+      for (let i = 0; i < stars.length; i++) {
+        const s = stars[i];
+        s.x += s.driftX;
+        s.y += s.driftY;
+        s.alpha += s.twinkleSpeed;
+
+        if (s.alpha > 1 || s.alpha < 0.15) s.twinkleSpeed *= -1;
+        if (s.x < 0) s.x = width;
+        if (s.x > width) s.x = 0;
+        if (s.y < 0) s.y = height;
+        if (s.y > height) s.y = 0;
+
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.radius, 0, Math.PI * 2);
+        ctx.fillStyle = s.isCrimson
+          ? `rgba(230, 0, 18, ${s.alpha})`
+          : `rgba(255, 255, 255, ${s.alpha})`;
+        ctx.fill();
+      }
+
+      requestAnimationFrame(animateCosmos);
+    }
+
+    window.addEventListener('resize', resizeCanvas);
+    window.onload = function () {
+      resizeCanvas();
+      animateCosmos();
+    };
+  </script>
+</body>
+</html>
